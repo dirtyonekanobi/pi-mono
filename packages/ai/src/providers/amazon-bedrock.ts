@@ -13,6 +13,7 @@ import {
 	ConversationRole,
 	ConverseStreamCommand,
 	type ConverseStreamMetadataEvent,
+	type GuardrailStreamConfiguration,
 	ImageFormat,
 	type Message,
 	type SystemContentBlock,
@@ -61,6 +62,14 @@ export interface BedrockOptions extends StreamOptions {
 	 * Tags appear in AWS Cost Explorer split cost allocation data.
 	 * @see https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ConverseStream.html */
 	requestMetadata?: Record<string, string>;
+	/**
+	 * Optional Bedrock Guardrails configuration to apply to the request.
+	 * Requires both `guardrailIdentifier` and `guardrailVersion` to be set.
+	 * `trace` controls whether guardrail trace data is returned ("disabled" | "enabled" | "enabled_full").
+	 * `streamProcessingMode` controls whether guardrails are applied synchronously or asynchronously ("sync" | "async").
+	 * @see https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use.html
+	 */
+	guardrailConfig?: GuardrailStreamConfiguration;
 }
 
 type Block = (TextContent | ThinkingContent | ToolCall) & { index?: number; partialJson?: string };
@@ -160,6 +169,7 @@ export const streamBedrock: StreamFunction<"bedrock-converse-stream", BedrockOpt
 				toolConfig: convertToolConfig(context.tools, options.toolChoice),
 				additionalModelRequestFields: buildAdditionalModelRequestFields(model, options),
 				...(options.requestMetadata !== undefined && { requestMetadata: options.requestMetadata }),
+				...(options.guardrailConfig !== undefined && { guardrailConfig: options.guardrailConfig }),
 			};
 			const nextCommandInput = await options?.onPayload?.(commandInput, model);
 			if (nextCommandInput !== undefined) {

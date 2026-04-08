@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added `guardrailConfig` option to `BedrockOptions` for applying AWS Bedrock Guardrails to `ConverseStream` requests, supporting `guardrailIdentifier`, `guardrailVersion`, `trace`, and `streamProcessingMode`.
+
 ### Fixed
 
 - Fixed Anthropic context overflow detection to recognize HTTP 413 `request_too_large` errors, so callers can trigger compaction and retry instead of getting stuck on repeated oversized-image requests ([#2734](https://github.com/badlogic/pi-mono/issues/2734))
